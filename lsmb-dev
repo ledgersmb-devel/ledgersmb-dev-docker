@@ -75,6 +75,7 @@ show_result() {
     local IpAddr_mailhog
     local IpAddr_lsmb
     local IpAddr_proxy
+    local IpAddr_selenium
 
     # report the IP address in the form of URLs
     DBPort=`docker inspect --format='{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' "${COMPOSE_PROJECT_NAME}_db"`
@@ -85,6 +86,7 @@ show_result() {
     Port_mailhog=`docker inspect --format='{{(index (index .NetworkSettings.Ports "8025/tcp") 0).HostPort}}' "${COMPOSE_PROJECT_NAME}_mailhog"`
     IpAddr_proxy=`docker inspect -f "{{.NetworkSettings.Networks.${COMPOSE_PROJECT_NAME}_default.IPAddress}}" "${COMPOSE_PROJECT_NAME}_proxy"`
     IpAddr_lsmb=`docker inspect -f "{{.NetworkSettings.Networks.${COMPOSE_PROJECT_NAME}_default.IPAddress}}" "${COMPOSE_PROJECT_NAME}_lsmb"`
+    IpAddr_selenium=`docker inspect -f "{{.NetworkSettings.Networks.${COMPOSE_PROJECT_NAME}_grid.IPAddress}}" "${COMPOSE_PROJECT_NAME}_selenium"`
     Port_lsmb=`docker inspect --format='{{(index (index .NetworkSettings.Ports "9000/tcp") 0).HostPort}}' "${COMPOSE_PROJECT_NAME}_lsmb"`
 
     cat <<-EOF
@@ -105,6 +107,7 @@ show_result() {
 	dev (login)* : http://${IpAddr_lsmb}:9000/login.pl
 	dev (setup)* : http://${IpAddr_lsmb}:9000/setup.pl
 	db           : postgresql://${IpAddr_db}:5432
+	selenium hub : http://${IpAddr_selenium}:4444/ui/
 	======================================
 	* Only available if 'make serve' is running.	
 	EOF
